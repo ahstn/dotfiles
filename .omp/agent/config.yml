@@ -24,11 +24,18 @@ skills:
     - brainstorming
     - writing-plans
 compaction:
-  thresholdTokens: 500000
+  thresholdTokens: 400000
 extendedContext: false
+display:
+  showTokenUsage: true
+  cacheMissMarker: true
+  showTurnTime: true
 contextFiles:
   extra:
     - AGENTS.local.md
+commands:
+  enableClaudeProject: false
+  enableOpencodeProject: false
 update:
   auto: false
 setupVersion: 3
@@ -38,10 +45,6 @@ statusLine:
   compactThinkingLevel: false
 tui:
   completeScrollback: true
-display:
-  showTokenUsage: true
-  cacheMissMarker: true
-  showTurnTime: true
 title:
   icons: boring
 hideThinkingBlock: false
@@ -70,9 +73,9 @@ plan:
   enabled: true
 task:
   maxEffort: max
-commands:
-  enableClaudeProject: false
-  enableOpencodeProject: false
+  agentModelOverrides:
+    sonic: openai-codex/gpt-6.1-terra:high
+    task: openai-codex/gpt-6.1-sol:high
 dev:
   autoqaConsent: granted
 disabledProviders:
