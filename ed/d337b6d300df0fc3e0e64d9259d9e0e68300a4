@@ -1,0 +1,16 @@
+.omp/agent/config.yml
+  h_2f452a9c375069 27,29-32,36-38,76-78
+.pi/agent/trust.json
+  h_2f452a9c375069 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "edd337b6d300df0fc3e0e64d9259d9e0e68300a4",
+  "prompts": {},
+  "humans": {
+    "h_2f452a9c375069": {
+      "author": "Adam Houston <phazyy9@gmail.com>"
+    }
+  }
+}
