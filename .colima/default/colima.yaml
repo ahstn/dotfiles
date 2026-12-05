@@ -1,39 +1,37 @@
+# Single merged Colima profile for host Docker and the dev VMs' BuildKit builder (virtual-machine/).
+# Applied by `mise run builder:start` in virtual-machine/, which copies this file to
+# ~/.colima/default/colima.yaml and starts it; edits here take effect on the next builder:start
+# (or after copying to ~/.colima/default/colima.yaml and running `colima start`).
+#
+# vz with Rosetta: arm64 builds run natively and linux/amd64 through Rosetta, not QEMU. arm/v7 and arm/v6 use
+# the qemu-arm registered below; 386, riscv64, ppc64le and s390x the QEMU emulators in the moby/buildkit image.
+
 cpu: 4
-disk: 100
 memory: 4
+disk: 100
 arch: aarch64
 runtime: docker
 hostname: colima
-rosetta: false
+
+vmType: vz
+rosetta: true
+# Colima's binfmt (QEMU 7.0) has only 386 and amd64, and turns amd64 off again for Rosetta. The ready step below
+# registers arm instead.
+binfmt: false
 nestedVirtualization: false
 
-# Auto-activate on the Host for client access.
+# Auto-activate on the Host as the `colima` Docker context.
 autoActivate: true
-
-# Forward the host's SSH agent to the virtual machine.
 forwardAgent: false
-
-# vz is macOS virtualization framework and requires macOS 13. (krunkit, qemu or vz)
-vmType: vz
-
-# Enable foreign architecture emulation via binfmt (e.g. amd64 on arm64, arm64 on amd64)
-binfmt: true
-
-# Size of the disk in GiB for the root filesystem of the virtual machine.
-rootDisk: 20
-
-# Custom provision scripts - https://colima.run/docs/configuration/#provisioning
-provision: null
-
-# Modify ~/.ssh/config automatically to include a SSH config for the virtual machine.
-# SSH config will still be generated in $COLIMA_HOME/ssh_config regardless.
 sshConfig: true
 
-# VM mounts - https://colima.run/docs/configuration/#volume-mounts
-mounts: []
-
-# VM environment variables - https://colima.run/docs/configuration/#environment-variables 
-env: {}
+# Restrict host mounts to ~/shared only: BuildKit runs privileged in this VM, and buildx streams each build's
+# context from the client. mountInotify is off to avoid idle FSEvents/CPU overhead.
+mountType: virtiofs
+mountInotify: false
+mounts:
+  - location: ~/shared
+    writable: true
 
 kubernetes:
   enabled: false
@@ -47,8 +45,14 @@ network:
   address: false
   mode: shared
   interface: en0
-  # Custom DNS resolvers for the virtual machine.
-  dns: null
+  # Replicate the host's IP addresses in the VM, so BuildKit's port is published on the one address the dev VMs
+  # reach (the vmnet gateway, or the LAN address for a bridged VM) and not on every host interface.
+  # Only addresses present when the profile starts are replicated; builder:start restarts it when one is missing.
+  hostAddresses: true
+  # Cloudflare DNS resolvers.
+  dns:
+    - 1.1.1.1
+    - 1.0.0.1
   gatewayAddress: 192.168.5.2
 
 # Docker daemon configuration that maps directly to daemon.json.
@@ -56,10 +60,104 @@ docker:
   features:
     buildkit: true
 
-# Volume mount driver for the virtual machine (virtiofs, 9p, sshfs).
-# virtiofs is limited to macOS and vz VMs
-mountType: virtiofs
+# 1. after-boot: Colima adds each replicated address to lo as <ip>/24, which makes the VM treat the whole /24 as
+#    local (breaking access to the LAN, a VPN subnet or the dev VMs). Narrow them to /32 before docker starts.
+# 2. system: Install a 30-minute idle auto-shutdown watchdog so the VM releases its RAM back to macOS when unused.
+#    Stays awake while any container other than vm-buildkitd is running, while any published port / :1234 BuildKit
+#    client or docker.sock client is connected, while a BuildKit step is running, or during interactive SSH.
+# 3. ready: Register qemu-arm in binfmt_misc (flag F, so containers need no copy), as BuildKit does not apply its
+#    bundled arm emulator on this host. Pinned; bump the tag from hub.docker.com/r/tonistiigi/binfmt.
+provision:
+  - mode: after-boot
+    script: |
+      for a in $(ip -4 -o addr show dev lo | awk '$4 ~ /\/24$/ && $4 !~ /^127\./ {print $4}'); do
+        sudo ip addr add "${a%/24}/32" dev lo && sudo ip addr del "$a" dev lo
+      done
+  - mode: system
+    script: |
+      cat <<'EOF' > /usr/local/sbin/colima-idle-watchdog
+      #!/usr/bin/env sh
+      set -eu
 
-# Propagate inotify file events to the VM.
-# NOTE: this is experimental.
-mountInotify: true
+      IDLE_LIMIT_SECS=1800
+      STATE_FILE=/run/colima-idle-since
+
+      reset_idle() {
+        rm -f "$STATE_FILE"
+        exit 0
+      }
+
+      # Wait until dockerd is up before counting idle time.
+      systemctl is-active --quiet docker || reset_idle
+
+      # Active Docker API clients (check before running docker ps below).
+      if ss -Hxn state connected 2>/dev/null | grep -q '/var/run/docker\.sock'; then
+        reset_idle
+      fi
+
+      # Active BuildKit (:1234) or other published container port connections.
+      if ss -Htnp state established 2>/dev/null | grep -qE 'docker-proxy|:1234\b'; then
+        reset_idle
+      fi
+
+      # Active BuildKit build steps.
+      if pgrep -f 'buildkit-runc' >/dev/null 2>&1; then
+        reset_idle
+      fi
+
+      # Interactive SSH sessions (ignores Lima's non-PTY port-forward tunnel).
+      if who 2>/dev/null | grep -q 'pts/'; then
+        reset_idle
+      fi
+
+      # Any running container other than the managed vm-buildkitd builder.
+      if docker ps --format '{{.Names}}' 2>/dev/null | grep -vxq 'vm-buildkitd'; then
+        reset_idle
+      fi
+
+      now="$(date +%s)"
+      if [ ! -f "$STATE_FILE" ]; then
+        printf '%s\n' "$now" > "$STATE_FILE"
+        exit 0
+      fi
+
+      since="$(cat "$STATE_FILE" 2>/dev/null || printf '%s' "$now")"
+      idle=$(( now - since ))
+      if [ "$idle" -ge "$IDLE_LIMIT_SECS" ]; then
+        logger -t colima-idle-watchdog "VM idle for ${idle}s (>= ${IDLE_LIMIT_SECS}s); powering off"
+        systemctl poweroff
+      fi
+      EOF
+      chmod 0755 /usr/local/sbin/colima-idle-watchdog
+
+      cat <<'EOF' > /etc/systemd/system/colima-idle-watchdog.service
+      [Unit]
+      Description=Power off Colima VM after 30 minutes idle
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/colima-idle-watchdog
+      EOF
+
+      cat <<'EOF' > /etc/systemd/system/colima-idle-watchdog.timer
+      [Unit]
+      Description=Run Colima idle watchdog every minute
+
+      [Timer]
+      OnBootSec=2min
+      OnUnitActiveSec=1min
+      AccuracySec=15s
+
+      [Install]
+      WantedBy=timers.target
+      EOF
+
+      systemctl daemon-reload
+      systemctl enable --now colima-idle-watchdog.timer
+  - mode: ready
+    script: |
+      [ -e /proc/sys/fs/binfmt_misc/qemu-arm ] \
+        || sudo docker run --rm --privileged tonistiigi/binfmt:qemu-v10.2.3 --install arm >/dev/null
+
+env: {}
+rootDisk: 20
