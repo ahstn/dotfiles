@@ -71,6 +71,7 @@ ruby = "latest" # required for brew taps/casks
 k3s = { version = "latest", os = ["linux"] } 
 helm = "latest"
 "github:mattt/plonge" = "latest"
+antigravity-cli = "latest"
 
 
 [tasks.git-lfs-setup]

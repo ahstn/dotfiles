@@ -39,14 +39,13 @@ proxy = false
 "~/.config/mise/config.vm.toml" = { source = ".config/mise/config.vm.toml" }
 "~/.config/cron" = { source = ".config/cron" }
 "~/.config/ghostty" = { source = ".config/ghostty" }
-"~/.config/herdr" = { source = ".config/herdr" }
 "~/.config/tmux" = { source = ".config/tmux" }
 "~/.config/tty7/config.json" = { source = ".config/tty7/config.json" }
 "~/.config/dcg" = { source = ".config/dcg" }
 "~/.config/starship.toml" = { source = ".config/starship.toml" }
 "~/.config/fnox/config.toml" = { source = ".config/fnox/config.toml" }
 "~/.config/zed/settings.json" = { source = ".config/zed/settings.json" }
-"~/Library/Application Support/Tern/settings.json" = { source = ".config/tern/settings.json"}
+"~/Library/Application Support/Tern/settings.json" = { source = ".config/tern/settings.json" }
 "~/.git-ai" = { source = ".config/git-ai", mode = "symlink-each" }
 
 # ZSH - Separate handling for SSH & local sessions.
@@ -59,7 +58,9 @@ proxy = false
 
 # Skills - NB: Some harnesses don't resolve symlinks.
 "~/.agents/skills" = { source = "skills", mode = "copy", exclude = ["_draft"] }
-"~/.claude/skills" = { source = "skills", mode = "symlink-each", exclude = ["_draft"] }
+"~/.claude/skills" = { source = "skills", mode = "symlink-each", exclude = [
+  "_draft",
+] }
 
 # Standalone files - sourced in ~/.config/ for organization, but symlinked to home
 "~/.bash_profile" = { source = ".config/.bash_profile" }
@@ -72,6 +73,15 @@ proxy = false
 # Ephemeral LAN-only sshd. Rendered (not linked) so the dir can also hold the host key & pid.
 # Inputs: SSHD_LISTEN, SSHD_USER, SSHD_ALLOW_FROM - see the template header.
 "~/.config/sshd/sshd_config" = { source = ".config/sshd/sshd_config.tera", mode = "template", permissions = "0600" }
+
+# Copy shared Vale assets into each OS's default StylesPath, alongside installed packages.
+[dotfiles."vale/styles"]
+source = ".linting/vale"
+mode = "copy"
+variants = [
+  { os = "macos", target = "~/Library/Application Support/vale/styles" },
+  { os = "linux", target = "{{ xdg_data_home }}/vale/styles" },
+]
 
 [dotfiles."~/.config/opencode"]
 source = ".config/opencode"
@@ -111,6 +121,10 @@ template = true
 owner = "root"
 group = "root"
 mode = "0600"
+
+[bootstrap.packages]
+"brew-cask:crmne/tap/spotifast" = "latest"
+"brew:ardia-browser/tap/ardia" = "latest"
 
 [tasks.bootstrap]
 description = "Install user crontab"
@@ -176,9 +190,12 @@ wait "$sshd_pid" || [ $? -eq 143 ]  # 143 = stopped by the timer
 '''
 
 [tasks.tern-plugins-link]
-description = "Link the Git branch tabs plugin into Tern"
+description = "Link the Git branch tabs and Olympus plugins into Tern"
 dir = "{{ config_root }}"
-run = 'tern plugin link "$PWD/.config/tern/plugins/git-branch-tabs"'
+run = [
+  'tern plugin link "$PWD/.config/tern/plugins/git-branch-tabs"',
+  'tern plugin link "$PWD/.config/tern/plugins/olympus"',
+]
 
 [tasks.upgrade-tern]
 description = "Install Tern in ~/.local/opt, link ~/.local/bin/tern, keep the previous install, and restart tern-remote (requires sudo)"
