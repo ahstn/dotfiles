@@ -1,13 +1,33 @@
 {
   "$schema": "https://opencode.ai/config.json",
-
-  // Use the existing Exa connection; never track its API key here.
-  "websearch": { "provider": "exa" },
-
-  // Prefer the source skills over automatically discovered compatibility copies.
   "skills": ["~/git/dotfiles/skills"],
-
-  // Cached upstream checkouts are read-only and may lag the installed version.
+  "experimental": {
+      "subagent_depth": 2,
+  },
+  "agents": {
+    "general": {
+      "permissions": [
+        // Allow general to spawn read-only explore subagents (or "*" for any)
+        { "action": "subagent", "resource": "explore", "effect": "allow" },
+      ],
+    },
+  },
+  "websearch": { "provider": "exa" },
+  "mcp": {
+    "servers": {
+      "exa": {
+        "type": "local",
+        "command": [
+          "https://mcp.exa.ai/mcp"
+        ]
+      }
+    }
+  },
+  // Preserve the existing formatter preference; do not add idle model usage.
+  "formatter": {
+    "prettier": { "disabled": true },
+  },
+  "warming": false,
   "references": {
     "axum": {
       "repository": "tokio-rs/axum",
@@ -367,10 +387,4 @@
     { "action": "shell", "resource": "*aws *ssm *--with-decryption*get-parameter*", "effect": "deny" },
     { "action": "shell", "resource": "*aws *configure *export-credentials*", "effect": "deny" },
   ],
-
-  // Preserve the existing formatter preference; do not add idle model usage.
-  "formatter": {
-    "prettier": { "disabled": true },
-  },
-  "warming": false,
 }
