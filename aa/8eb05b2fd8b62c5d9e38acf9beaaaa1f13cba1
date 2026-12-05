@@ -1,0 +1,19 @@
+.colima/default/colima.yaml
+  s_69d377f42dd045::t_f6775859eee56c 1-8,11,15-20,23,28-34,48-55,63-83,85-163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aa8eb05b2fd8b62c5d9e38acf9beaaaa1f13cba1",
+  "prompts": {},
+  "sessions": {
+    "s_69d377f42dd045": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2198e-10bf-7791-9271-0209f11b0593",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Adam Houston <phazyy9@gmail.com>"
+    }
+  }
+}
