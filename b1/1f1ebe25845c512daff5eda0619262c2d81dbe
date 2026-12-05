@@ -1,0 +1,23 @@
+.config/opencode/instructions/web-search.md
+  s_d96516165b1e9d::t_17695d52aaba04 1-5
+.config/opencode/instructions/personality.md
+  s_d96516165b1e9d::t_d4d19d430548ac 1-11
+.config/opencode/agents/orchestrator.md
+  s_d96516165b1e9d::t_9fe39634580582 1-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b11f1ebe25845c512daff5eda0619262c2d81dbe",
+  "prompts": {},
+  "sessions": {
+    "s_d96516165b1e9d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_db7e6990cffd1ljeQnHHbv2mNt",
+        "model": "google/gemini-4-neon"
+      },
+      "human_author": "Adam Houston <phazyy9@gmail.com>"
+    }
+  }
+}
