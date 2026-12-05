@@ -1,17 +1,19 @@
 theme:
   dark: dark-catppuccin
 modelRoles:
-  default: openai-codex/gpt-6.1-sol
-  judge: openrouter/typesafe/jev-1.14
+  fast_worker: openai-codex/gpt-6.1-terra:high
+  good_worker: openai-codex/gpt-6.2-sol:high
+  judge: openrouter/~liquid/d1-latest
   web: web/exa
-  slow: openai-codex/gpt-6-astra:xhigh
-  tiny: openai-codex/gpt-6.1-terra:high
-  memory: openai-codex/gpt-6.1-terra:high
+  memory: anthropic/claude-haiku-5-5:high
+  tiny: anthropic/claude-haiku-5-5:high
+  default: anthropic/claude-opus-5-5:medium
 tier:
-  openai: auto
+  openai: priority
 composer:
   shape: pi
   tokenRate: true
+  predictionAlternatives: true
 skills:
   enableClaudeUser: false
   enableClaudeProject: false
@@ -25,23 +27,26 @@ skills:
     - writing-plans
 compaction:
   thresholdTokens: 500000
+  thresholdPercent: 20
 extendedContext: false
 contextFiles:
   extra:
     - AGENTS.local.md
 update:
-  auto: false
+  auto: true
 setupVersion: 3
 statusLine:
   transparent: true
   separator: pipe
   compactThinkingLevel: false
+  showHookStatus: true
 tui:
   completeScrollback: true
 display:
   showTokenUsage: true
   cacheMissMarker: true
   showTurnTime: true
+  toolActivity: concise
 title:
   icons: boring
 hideThinkingBlock: false
@@ -70,6 +75,14 @@ plan:
   enabled: true
 task:
   maxEffort: max
+  maxRecursionDepth: 2
+  enableEffort: true
+  maxConcurrency: 64
+  isolation:
+    enabled: true
+  agentModelOverrides:
+    sonic: openai/gpt-6.2-sol:medium
+    task: anthropic/claude-opus-5-5:medium
 commands:
   enableClaudeProject: false
   enableOpencodeProject: false
@@ -80,3 +93,16 @@ disabledProviders:
   - bedrock-mantle
   - google-vertex
   - apple
+spelling:
+  autocorrect: true
+modelPresets:
+  home:
+    modelRoles:
+      fast_worker: openai-codex/gpt-6.1-terra:high
+      good_worker: openai-codex/gpt-6.2-sol:high
+      judge: openrouter/~liquid/d1-latest
+      web: web/exa
+      memory: anthropic/claude-haiku-5-5:high
+      tiny: anthropic/claude-haiku-5-5:high
+      default: anthropic/claude-opus-5-5:medium
+    defaultThinkingLevel: high
