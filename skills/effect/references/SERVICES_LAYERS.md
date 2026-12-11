@@ -81,6 +81,14 @@ Guidance:
 - Use `Layer.fresh(...)` or `Effect.provide(layer, { local: true })` only when a test or operation needs isolated acquisition.
 - Use `Context.Reference` rarely, only for ambient/defaultable runtime references where a safe default is real.
 
+## Application, Request, And Operation Lifetimes
+
+- **Application:** Acquire shared infrastructure, such as a SQL pool, when building the layer. Capture that dependency in the service; callers should not need to provide the pool for each query. Within one build, [layers share by reference](https://effect.website/docs/v4/requirements-management/layer-memoization): call a layer factory once and reuse its result across branches. Two calls to the same factory can open two pools.
+- **Request:** Authenticate protected requests at entry. Pass the verified user as an argument, or use `Effect.provideService(handler, CurrentUser, user)` around that request's handler. Never capture the user in a shared layer. Keep Node `AsyncLocalStorage` at the boundary when a host or tracer needs it; do not use it to find required services or credentials in domain code.
+- **Operation:** A pending reply belongs to one call, not to the shared connection. Remove its entry on success, failure, timeout, or interruption. A late reply must not reach the next caller. If a handshake fails after opening a socket, close it on failure rather than waiting for the application to stop.
+
+When a non-Effect host runs many effects, create one [`ManagedRuntime`](https://effect.website/docs/v4/api/effect/ManagedRuntime#make) for that host's lifetime. Run each request against it and dispose it at shutdown. Do not create or dispose the shared runtime in a request handler.
+
 ## Long-Lived Work
 
 A layer that starts a stream, listener, worker, subscription, or forever loop must fork that work into the layer scope. Layer acquisition must complete.

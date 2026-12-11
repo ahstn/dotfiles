@@ -4,7 +4,7 @@ Use this when writing Effect tests, tests involving time, retry, schedules, conc
 
 ## Defaults
 
-- Use `it.effect` by default.
+- Import `it` from `@effect/vitest` and use `it.effect` by default. Import `TestClock` from `effect/testing`.
 - Use `it.live` only when real time or live runtime services are the behavior under test.
 - Use test layers and `ConfigProvider` rather than global mutation.
 - Use `TestClock.setTime` / `TestClock.adjust` for sleeps, schedules, retries, leases, and timeouts.
@@ -21,6 +21,11 @@ it.effect("finds a user", () =>
   }).pipe(Effect.provide(UserRepo.testLayer)),
 );
 ```
+
+## Test The Boundary, Not The Wiring
+
+- **Request isolation:** Run two authenticated callers against the same application and store. Create a note as A; A must see it and B must not. A request without credentials must get `401`. A fresh store per caller would hide an identity leak. See [Executor's notes test](https://github.com/UsefulSoftwareCo/executor/blob/09c4f86efcf6b25aeece10580198d8ea0798f2da/packages/apps-next/example/notes.test.ts#L17-L29).
+- **Adapter failure:** Keep the real adapter and replace only the dependency that can fail. For an upload, corrupt one part once and check the recovered object's digest. Then corrupt it on every attempt: check the typed failure and that no object was stored. See [ShaleDB's recovery and exhaustion tests](https://github.com/dmmulroy/shaledb/blob/15dbcdcb17d3b031fcb9fda0d1599ad9491d3d83/packages/lsm-cloudflare/src/object-store.test.ts#L115-L148) and its [bucket-client substitution](https://github.com/dmmulroy/shaledb/blob/15dbcdcb17d3b031fcb9fda0d1599ad9491d3d83/packages/lsm-cloudflare/src/object-store.test.ts#L367-L399).
 
 ## Synchronization Instead Of Sleeps
 

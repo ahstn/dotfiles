@@ -20,13 +20,15 @@ Guidance:
 
 - Add `.annotate({ identifier: "User" })` only when tooling consumes it: HTTP API, RPC, OpenAPI/JSON Schema, docs, diagnostics, or codegen.
 - Use `schema.make(...)` when construction is trusted.
-- Use `schema.makeEffect(...)` when construction failure should stay in the Effect error channel.
-- Decode unknown input at boundaries with `Schema.decodeUnknownEffect(...)` by default.
+- Use `schema.makeEffect(...)` to validate typed constructor input. It fails with `SchemaIssue.Issue`. It does not decode a wire representation.
+- Use `Schema.decodeUnknownEffect(schema)(input)` for unknown or encoded input. It fails with `Schema.SchemaError`. For example, decode a wire timestamp with its date codec rather than passing a string to the date constructor.
 - Use `Schema.decodeUnknownSync(...)` only in scripts, tests, or startup paths where throwing is acceptable.
 - Use `Schema.decodeUnknownOption(...)` only when mismatch details are intentionally discarded.
 - Use `Schema.decodeUnknownResult(...)` for pure code that wants explicit success/failure without Effect.
 
 ## Field And Contract Reuse
+
+When you own both an HTTP API and its client, share the contract (input, success, and error schemas), not the server implementation. Derive the client from that contract. A UI that already uses Effect Atom can consume it without declaring a second set of response types.
 
 Reuse fields directly when contracts are semantically related.
 

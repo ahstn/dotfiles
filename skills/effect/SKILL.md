@@ -15,8 +15,8 @@ Use current Effect v4 APIs and the production defaults in this skill. Establishe
 Check these before guessing:
 
 - the nearest `AGENTS.md` and any project-local Effect practices doc
-- the installed `effect/package.json` (`version`, `exports`), bundled `ai-docs/` examples, and `src/` declarations
-- current upstream Effect source when the installed package does not answer the question
+- the installed `effect/package.json` (`version`, `exports`), then its bundled `AGENTS.md`, linked `ai-docs/` examples, and `src/` declarations
+- upstream examples and tests at the **same release** when the installed package does not answer the question. A read-only source checkout can help; a vendored subtree is not required. Link recurring project decisions to the source that supports them.
 
 Use `effect/http` for HTTP clients and `Schema.TaggedError` for schema-backed errors, as in the [upstream example](https://unpkg.com/effect@4.2.1/ai-docs/src/50_http-client/10_basics.ts). If a project pins an older release, follow its package exports and declarations rather than guessing from a version label. Record and service layout below are house style, not upstream requirements.
 
