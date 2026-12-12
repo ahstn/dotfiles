@@ -144,6 +144,35 @@ fi
 '''
 
 # Host-level preferences: apply explicitly, never on shell startup or app deployment.
+[tasks.rgb]
+description = "Set Hogwarts Aura lighting to the original rainbow, 20% white, or off"
+usage = 'arg "<mode>" choices "rainbow" "white" "off"'
+run = '''
+set -eu
+if [ "$(hostname -s)" != hogwarts ]; then
+  echo "rgb is only configured on Hogwarts." >&2
+  exit 1
+fi
+case "$usage_mode" in
+  rainbow) set -- rainbow ;;
+  white)   set -- static 333333 ;;
+  off)     set -- off ;;
+  *)       exit 2 ;;
+esac
+
+# Device numbers and ACLs reset on reconnect. Keep liquidctl unprivileged.
+for hid in /sys/class/hidraw/hidraw*; do
+  grep -qi '^HID_ID=0003:00000B05:000019AF$' "$hid/device/uevent" || continue
+  node="/dev/${hid##*/}"
+  if [ ! -r "$node" ] || [ ! -w "$node" ]; then
+    sudo setfacl -m "u:$(id -u):rw" "$node"
+  fi
+  exec liquidctl --vendor 0x0b05 --product 0x19af set sync color "$@"
+done
+echo "ASUS Aura LED controller not found." >&2
+exit 1
+'''
+
 [tasks.tailscale-server-apply]
 description = "Apply Linux server Tailscale preferences, SSH, and operator access"
 run = '''
