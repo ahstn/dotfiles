@@ -155,21 +155,33 @@ if [ "$(hostname -s)" != hogwarts ]; then
   echo "rgb is only configured on Hogwarts." >&2
   exit 1
 fi
-case "$usage_mode" in
-  rainbow) set -- rainbow ;;
-  white)   set -- static 333333 ;;
-  off)     set -- off ;;
-  *)       exit 2 ;;
-esac
-
-# Device numbers and ACLs reset on reconnect. Keep liquidctl unprivileged.
+# Device numbers and ACLs reset on reconnect. Keep the lighting writes unprivileged.
 for hid in /sys/class/hidraw/hidraw*; do
   grep -qi '^HID_ID=0003:00000B05:000019AF$' "$hid/device/uevent" || continue
   node="/dev/${hid##*/}"
   if [ ! -r "$node" ] || [ ! -w "$node" ]; then
     sudo setfacl -m "u:$(id -u):rw" "$node"
   fi
-  exec liquidctl --vendor 0x0b05 --product 0x19af set sync color "$@"
+  exec python3 - "$node" "$usage_mode" <<'PY'
+import sys
+
+node, preset = sys.argv[1:]
+effect = {"off": 0, "white": 1, "rainbow": 5}[preset]
+level = 51 if preset == "white" else 0
+
+# AULA3-AR32 uses zero-based effect selectors, not liquidctl's shared ARGB selector.
+# Colour reports use a bit mask and a separate RGB triplet for each header.
+with open(node, "wb", buffering=0) as device:
+    def send(*payload):
+        report = bytes((0xEC, *payload)).ljust(65, b"\0")
+        if device.write(report) != len(report):
+            raise OSError("Incomplete Aura HID write")
+
+    for header in range(3):
+        send(0x35, header, 0, 0, effect)
+        send(0x36, 0, 1 << header, 0, *bytes(3 * header), level, level, level)
+        send(0x3F, 0x55)
+PY
 done
 echo "ASUS Aura LED controller not found." >&2
 exit 1
