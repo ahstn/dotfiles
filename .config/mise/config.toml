@@ -68,7 +68,6 @@ neovim = "latest"
 "aqua:tmux/tmux-builds" = "latest"
 turbo = "latest"
 ruby = "latest" # required for brew taps/casks
-k3s = { version = "latest", os = ["linux"] } 
 helm = "latest"
 "github:mattt/plonge" = "latest"
 antigravity-cli = "latest"
