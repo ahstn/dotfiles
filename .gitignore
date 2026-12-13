@@ -14,6 +14,7 @@ exa-results/
 # pi
 **/.pi-durable-acp/
 .pi/agent/auth.json
+.pi/agent/extensions/git-ai.ts
 .pi/agent/models-store.json
 .pi/agent/mcp-*.json
 .pi/agent/.extmgr-cache
@@ -34,6 +35,7 @@ run-history.jsonl
 
 # omp
 .omp/agent/config.yml.lock
+.omp/agent/config.yml.broken-*
 .omp/agent/*.work.json
 
 
@@ -47,6 +49,8 @@ run-history.jsonl
 
 # private files, config and skills
 /mise.local.toml
+.config/fnox/config.local.toml
+.config/mise/miserc.local.toml
 skills/personality-persona/*
 skills/personality/references/*
 
