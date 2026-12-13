@@ -1,0 +1,19 @@
+.config/mise/config.toml
+  s_21cd571b2295d8::t_8560ce2c913593 36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "409c8575fdb6ee83efca63bd5efa564c4d01a720",
+  "prompts": {},
+  "sessions": {
+    "s_21cd571b2295d8": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a26bee-08ec-70d2-a007-06533baa5989",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Adam Houston <phazyy9@gmail.com>"
+    }
+  }
+}
