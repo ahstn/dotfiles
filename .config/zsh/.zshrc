@@ -17,6 +17,9 @@ if (( $+commands[op] )) && (( $+commands[fnox] )); then
   eval "$(fnox activate zsh)" && _fnox_hook
 fi
 
+# Machine-local Hindsight credentials, written only after client enrollment.
+[[ -r "$HOME/.config/hindsight/omp.env" ]] && source "$HOME/.config/hindsight/omp.env"
+
 # Completion search paths (Homebrew's site-functions is added by `brew shellenv` in .zshenv)
 [[ -d /usr/local/share/zsh/site-functions ]] && fpath=(/usr/local/share/zsh/site-functions $fpath)
 [[ -d "$HOME/.local/share/zsh/site-functions" ]] && fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
