@@ -33,7 +33,7 @@ git-lfs = { version = "latest", postinstall = "git-lfs install" }
 
 # llm and ai
 # check for updates every 6 hours, while respecting minimum_release_age (which is overridden for omp)
-codex = "latest"
+codex = { version = "latest", minimum_release_age = "6h", auto_update = "6h" }
 pi = { version = "latest", depends = ["node" ], auto_update = "6h", postinstall = "pi update --extensions" }
 oh-my-pi = { version = "latest", rename_exe = "omp", minimum_release_age = "6h", auto_update = "6h" }
 opencode = { version = "latest", allow_builds = [ "@opencode/cli" ], auto_update = "6h" }
