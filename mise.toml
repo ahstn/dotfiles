@@ -23,7 +23,8 @@ retry = 3
 proxy = false
 
 # Foreground Serve follows pitchfork's lifecycle; no --bg or Funnel. Serve adds the TLS the broker lacks.
-# 443 (app), 8443/8444 (Hindsight API/UI, homelab/hindsight/manage.py) and 9119 are taken.
+# 443 (app), 8443/8444 (Hindsight API/UI, ~/git/homelab/hindsight/manage.py), 8446 (Grafana,
+# ~/git/homelab) and 9119 are taken.
 [daemons.omp-auth-tailscale]
 depends = ["omp-auth-broker"]
 run = "exec tailscale serve --https=8445 http://127.0.0.1:8765"
