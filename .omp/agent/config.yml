@@ -2,12 +2,14 @@ theme:
   dark: dark-catppuccin
 modelRoles:
   fast_worker: openai-codex/gpt-6.1-terra:high
-  good_worker: openai-codex/gpt-6.2-sol:high
+  good_worker: openai-codex/gpt-6.3-astra:high
   judge: openrouter/~liquid/d1-latest
   web: web/exa
   memory: anthropic/claude-haiku-5-5:high
   tiny: anthropic/claude-haiku-5-5:high
-  default: anthropic/claude-opus-5-5:medium
+  default: openai-codex/gpt-6.3-astra:medium
+  slow: openai-codex/gpt-6.3-astra:xhigh
+  advisor: openai-codex/gpt-6.3-astra:xhigh
 tier:
   openai: priority
 composer:
@@ -43,7 +45,8 @@ statusLine:
 tui:
   completeScrollback: true
 display:
-  showTokenUsage: true
+  showTokenUsage: false
+  hideToolActivity: false
   cacheMissMarker: true
   showTurnTime: true
   toolActivity: concise
@@ -81,7 +84,7 @@ task:
   isolation:
     enabled: true
   agentModelOverrides:
-    sonic: openai/gpt-6.2-sol:medium
+    sonic: openai/gpt-6.3-astra:medium
     task: anthropic/claude-opus-5-5:medium
 commands:
   enableClaudeProject: false
@@ -99,10 +102,16 @@ modelPresets:
   home:
     modelRoles:
       fast_worker: openai-codex/gpt-6.1-terra:high
-      good_worker: openai-codex/gpt-6.2-sol:high
+      good_worker: openai-codex/gpt-6.3-astra:high
       judge: openrouter/~liquid/d1-latest
       web: web/exa
       memory: anthropic/claude-haiku-5-5:high
       tiny: anthropic/claude-haiku-5-5:high
-      default: anthropic/claude-opus-5-5:medium
-    defaultThinkingLevel: high
+      default: openai-codex/gpt-6.3-astra:medium
+    defaultThinkingLevel: medium
+telemetry:
+  otlpExportEnabled: false
+secrets:
+  enabled: true
+codexResets:
+  autoRedeemWeekly: "yes"
