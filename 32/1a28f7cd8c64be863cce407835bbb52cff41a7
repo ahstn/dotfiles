@@ -1,0 +1,66 @@
+skills/automated-control/references/narration.md
+  s_4f4e83b3259748::t_79ae60e96a6c8f 3,5-9,38,52-65
+  s_4f4e83b3259748::t_764bdadfe45851 1-2,4,10-37,39-51
+skills/automated-control/references/desktop.md
+  s_4f4e83b3259748::t_57ed69f1cbda44 37
+  s_4f4e83b3259748::t_eda95a694f67fa 38-39,54,59-60,66-82,85-90
+  s_4f4e83b3259748::t_eee579030af52d 1-36,40-53,55-58,61-65,83-84,91-94
+skills/automated-control/scripts/timing.mjs
+  s_4f4e83b3259748::t_a5813e231f3098 1-72
+skills/automated-control/SKILL.md
+  s_4f4e83b3259748::t_01108cc19a856a 1-24,26-45,47-72,74-82,84-93
+  s_4f4e83b3259748::t_1c1dda7da81858 25
+  s_4f4e83b3259748::t_d4ac0b05ab0029 73
+  s_4f4e83b3259748::t_decd2bd3c7ccb3 83
+  s_4f4e83b3259748::t_69c6ea9ddf3a46 46
+skills/automated-control/scripts/compose.py
+  s_4f4e83b3259748::t_3f49bb64d5f94c 1-4,7-9,12-29,31-49,51-71,73-98,103-104,130-137,140-141,161-199,201-204,206-209,212,217,219-228,230-240,243-255,258-262
+  s_4f4e83b3259748::t_656c944fde61e5 30,99-102,105-129,138-139,142-160,210,213,216,256-257
+  s_4f4e83b3259748::t_f4c829d983a629 5-6,10-11
+  s_4f4e83b3259748::t_b371d0970f36af 50,211,214-215,218
+  s_4f4e83b3259748::t_a0e0c53644f522 72,200,205,229,241-242
+skills/automated-control/scripts/narrate.py
+  s_4f4e83b3259748::t_443ab7d85fb483 1-114
+skills/automated-control/scripts/drive-web.mjs
+  s_4f4e83b3259748::t_8f86d05f8a5334 2-3,8,40,42,131-132,135,137,146-147,201,223,227,238,242-245,248-250
+  s_4f4e83b3259748::t_afe396aa20a64b 1,4-7,9-39,41,43-130,133-134,136,138-145,148-200,202-222,224-226,228-237,239-241,246-247,251-254
+skills/automated-control/scripts/cards.mjs
+  s_4f4e83b3259748::t_22754c390c172c 22-23,74
+  s_4f4e83b3259748::t_8a4c6463d97a62 1-21,24-73,75-120
+skills/automated-control/scripts/playwright.mjs
+  s_4f4e83b3259748::t_4134ea748de922 1-34
+skills/automated-control/scripts/drive-desktop.mjs
+  s_4f4e83b3259748::t_1426e2a8462f0a 108-111,113-114,116-119,121-125
+  s_4f4e83b3259748::t_70ac6ad32c10e9 1,5-12,14-34,37-40,63,68,72,75,82,84,87,89-90,96-107,112,115,120,126-129,135-136,160-161,163-211,215-218,220-225,227,229-232,235
+  s_4f4e83b3259748::t_35b6576e20d95d 2-4,13,41-62,64-67,69-71,73-74,76-81,83,85-86,88,91-93,130-134,137-159,162,212-214,219,226,228,234
+  s_4f4e83b3259748::t_5b92f5898b754a 35-36,94-95,233
+skills/automated-control/scripts/verify.py
+  s_4f4e83b3259748::t_e34fcf8fe54826 1-112
+skills/automated-control/references/verify.md
+  s_4f4e83b3259748::t_e6e62c096feb06 1-57
+skills/automated-control/references/video.md
+  s_4f4e83b3259748::t_144f14c5fc1ac7 67-68
+  s_4f4e83b3259748::t_3421db1a6b9765 45
+  s_4f4e83b3259748::t_8967df634aad3e 35
+  s_4f4e83b3259748::t_53fe5dfb1cd9cc 1-34,36-44,46-55,57,60-66
+  s_4f4e83b3259748::t_58f6142fba07f3 56
+  s_4f4e83b3259748::t_a1db6b0c8423e1 58-59
+skills/automated-control/references/web.md
+  s_4f4e83b3259748::t_bf7ea7e247a7cf 1-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "321a28f7cd8c64be863cce407835bbb52cff41a7",
+  "prompts": {},
+  "sessions": {
+    "s_4f4e83b3259748": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8fd0c06d-97cf-4a2e-a052-e83bca6648ef",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Adam Houston <phazyy9@gmail.com>"
+    }
+  }
+}

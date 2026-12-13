@@ -1,0 +1,29 @@
+mise.toml
+  s_7214b4c3fc3d7d::t_28f607a030f2e3 195-196,198
+  s_ad24adcfd74b1c::t_367f6b1638d18f 77-85
+  s_7214b4c3fc3d7d::t_134a74079d1650 193,197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "24a90c77edd0d16f33d6f8ada1250c0df1dd966e",
+  "prompts": {},
+  "sessions": {
+    "s_7214b4c3fc3d7d": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2195d-4830-725c-8934-ef67ff347f5c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Adam Houston <phazyy9@gmail.com>"
+    },
+    "s_ad24adcfd74b1c": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a1e1ee-d75f-752d-9aad-6a9267adf213",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Adam Houston <phazyy9@gmail.com>"
+    }
+  }
+}
