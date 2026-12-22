@@ -60,6 +60,7 @@ proxy = false
 
 # Skills - NB: Some harnesses don't resolve symlinks.
 "~/.agents/skills" = { source = "skills", mode = "copy", exclude = ["_draft"] }
+# Run mise run codex-skills for Codex. Its loader skips individual SKILL.md links.
 "~/.claude/skills" = { source = "skills", mode = "symlink-each", exclude = [
   "_draft",
 ] }
@@ -131,6 +132,24 @@ mode = "0600"
 [tasks.bootstrap]
 description = "Install user crontab"
 run = "crontab ~/.config/cron/ahstn.crontab"
+
+[tasks.codex-skills]
+description = "Link whole skill directories for Codex and preserve existing installations"
+dir = "{{config_root}}"
+run = '''
+set -eu
+dest="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$dest"
+for manifest in "$PWD"/skills/*/SKILL.md; do
+  [ -f "$manifest" ] || continue
+  src=$(dirname "$manifest")
+  name=$(basename "$src")
+  case "$name" in _draft|node_modules) continue ;; esac
+  if [ ! -e "$dest/$name" ] && [ ! -L "$dest/$name" ]; then
+    ln -s "$src" "$dest/$name"
+  fi
+done
+'''
 
 [tasks.omp-auth]
 description = "Start the OMP auth broker on loopback; --tailscale also exposes it to the tailnet"
